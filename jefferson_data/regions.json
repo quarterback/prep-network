@@ -23,16 +23,16 @@
   {
     "id": "R04",
     "name": "Silver Basin",
-    "location": "Eastern Jefferson",
-    "description": "High desert basin with agricultural valleys fed by mountain runoff",
-    "character": "Irrigated agriculture, ranching, high desert communities"
+    "location": "Southeastern interior Jefferson",
+    "description": "Great Basin and northern Nevada high desert, including the Elko country, with agricultural valleys fed by mountain runoff",
+    "character": "Irrigated agriculture, ranching, mining, high desert communities"
   },
   {
     "id": "R05",
     "name": "Boise Frontier Corridor",
     "location": "Northeastern Jefferson",
-    "description": "Northeastern edge facing Idaho, part of greater Boise metropolitan region",
-    "character": "Suburban growth, bedroom communities, interstate commerce"
+    "description": "Boise metropolitan corridor and the fast-growing communities along Jefferson's upper Snake River edge",
+    "character": "Suburban growth, bedroom communities, logistics, interstate commerce"
   },
   {
     "id": "R06",
@@ -44,7 +44,7 @@
   {
     "id": "R07",
     "name": "Harney Expanse",
-    "location": "Southeastern Jefferson",
+    "location": "Central-eastern Jefferson",
     "description": "Vast high desert and Great Basin country with scattered settlements",
     "character": "Frontier ranching, mining, isolated communities"
   },
@@ -65,8 +65,22 @@
   {
     "id": "R10",
     "name": "Owyhee Rim Country",
-    "location": "Far northeastern Jefferson",
-    "description": "Deep canyon country along the Snake River watershed edge",
+    "location": "Northeastern interior Jefferson",
+    "description": "Deep canyon country along the Snake River watershed and Owyhee uplands",
     "character": "Canyon ranching, irrigation projects, remote settlements"
+  },
+  {
+    "id": "R11",
+    "name": "Snake River Plain",
+    "location": "Eastern Jefferson",
+    "description": "Broad irrigated plain and agricultural corridor centered on the Jerome and Cassia country",
+    "character": "Irrigated farming, food processing, highway towns, growing regional centers"
+  },
+  {
+    "id": "R12",
+    "name": "Bear River Country",
+    "location": "Far eastern Jefferson",
+    "description": "Mountain valleys and high country spanning southeastern Idaho, northern Utah, and western Wyoming, including the Cache and Bear Lake country",
+    "character": "Mountain agriculture, ranching, college towns, resort valleys, long-distance regional ties"
   }
 ]
