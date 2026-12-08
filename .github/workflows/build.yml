@@ -1,6 +1,8 @@
 # CI: the generated tree is no longer committed (Vercel builds from records).
 name: ci
 on:
+  pull_request:
+    paths: ["site/**", ".github/workflows/build.yml"]
   push:
     paths: ["records/**", "site/**", "app/**", "ingest/**", "generators/**", "tests/**"]
 jobs:
