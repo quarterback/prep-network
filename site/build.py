@@ -743,11 +743,12 @@ def shell(title, body, crumb="", back="", story=None, org=False,
 {icons.sprite()}
 <input type="checkbox" id="fh-navtoggle" class="fh-navtoggle" hidden>
 <!--M--><header class="fh-mast"><div class="wrap">
-  <a class="fh-wordmark" href="/">{WORDMARK}</a>
+  <a class="fh-wordmark" href="/demo/">{WORDMARK}</a>
   <label class="fh-burger" for="fh-navtoggle" aria-label="Menu">
     <span></span><span></span><span></span>
   </label>
   <nav class="fh-mast-nav">
+    <a href="/">SDK</a>
     <a href="/scoreboard/">Scores</a>
     <div class="fh-menu"><button type="button">Sports &amp; Activities ▾</button><div class="fh-drop">{SPORT_MENU}</div></div>
     <div class="fh-menu"><button type="button">Schools ▾</button><div class="fh-drop cols">
@@ -769,6 +770,7 @@ def shell(title, body, crumb="", back="", story=None, org=False,
     <span class="fh-wordmark">{WORDMARK}</span>
     <label class="fh-drawerclose" for="fh-navtoggle" aria-label="Close menu">×</label>
   </div>
+  <a class="top" href="/">SDK</a>
   <a class="top" href="/scoreboard/">Scores</a>
   <a class="top" href="/championships/">Championships</a>
   <a class="top" href="/news/">News</a>
@@ -833,12 +835,13 @@ def shell(title, body, crumb="", back="", story=None, org=False,
         # organization owns the masthead. VarsityApex explains the connected
         # network; it doesn't visually own the page.
         compact = f"""<header class="fh-mast compact"><div class="wrap">
-  <a class="fh-wordmark" href="/">{WORDMARK}</a>
+  <a class="fh-wordmark" href="/demo/">{WORDMARK}</a>
   <label class="fh-burger" for="fh-navtoggle" aria-label="Menu">
     <span></span><span></span><span></span>
   </label>
   <nav class="fh-mast-nav">
-    <a class="fh-backassoc" href="/">← {ASSOC}</a>
+    <a class="fh-backassoc" href="/demo/">← {ASSOC}</a>
+    <a href="/">SDK</a>
     <a href="/scoreboard/">Scores</a>
     <a href="/schools/">Schools</a>
     <a href="/conferences/">Conferences</a>
@@ -1209,7 +1212,7 @@ def render_game(reg, c: Game):
 {box_score_tables(reg, c)}
 {provenance_note(reg, c)}
 """
-    crumb = (f"<a href='/'>{NAME}</a> › <a href='/sports/{sport.key}/'>{esc(sport.name)}</a> › {esc(c.name)}")
+    crumb = (f"<a href='/demo/'>{NAME}</a> › <a href='/sports/{sport.key}/'>{esc(sport.name)}</a> › {esc(c.name)}")
     return shell(f"{c.name} — {sport.name}", body, crumb, f"← {sport.name}|/sports/{sport.key}/",
                  desc=share_desc(reg, c), kind="article",
                  # salted per contest, so 45,000 result cards do not all paste
@@ -1250,7 +1253,7 @@ def render_dual(reg, c: Dual):
 {''.join(rows)}</div></div></div>
 {provenance_note(reg, c)}
 """
-    crumb = f"<a href='/'>{NAME}</a> › <a href='/sports/{sport.key}/'>{esc(sport.name)}</a> › {esc(c.name)}"
+    crumb = f"<a href='/demo/'>{NAME}</a> › <a href='/sports/{sport.key}/'>{esc(sport.name)}</a> › {esc(c.name)}"
     return shell(f"{c.name} — {sport.name}", body, crumb, f"← {sport.name}|/sports/{sport.key}/",
                  desc=share_desc(reg, c), kind="article",
                  # salted per contest, so 45,000 result cards do not all paste
@@ -1340,7 +1343,7 @@ def render_meet(reg, c: Meet):
 <div class="fh-section"><h2>{'Results' if c.events else 'Scheduled'}</h2>{''.join(blocks) or ''}</div>
 {provenance_note(reg, c)}
 """
-    crumb = f"<a href='/'>{NAME}</a> › <a href='/sports/{sport.key}/'>{esc(sport.name)}</a> › {esc(c.name)}"
+    crumb = f"<a href='/demo/'>{NAME}</a> › <a href='/sports/{sport.key}/'>{esc(sport.name)}</a> › {esc(c.name)}"
     return shell(f"{c.name} — {sport.name}", body, crumb, f"← {sport.name}|/sports/{sport.key}/",
                  desc=share_desc(reg, c), kind="article",
                  # salted per contest, so 45,000 result cards do not all paste
@@ -1464,7 +1467,7 @@ def render_sport_rankings(reg, sp):
         inner = bar + f"<div class='fh-filterable' id='rk-{sp.key}'>{blocks}</div>"
     else:
         inner = "<p class='fh-lede'>Rankings post once results are in.</p>"
-    crumb = f"<a href='/'>{NAME}</a> › <a href='/sports/{sp.key}/'>{esc(sp.name)}</a> › Rankings"
+    crumb = f"<a href='/demo/'>{NAME}</a> › <a href='/sports/{sp.key}/'>{esc(sp.name)}</a> › Rankings"
     return shell(page_title(f"{sp.name} rankings"),
                  sport_header(reg, sp, "rankings/") + inner, crumb, f"← {sp.name}|/sports/{sp.key}/")
 
@@ -1516,7 +1519,7 @@ def render_sport_standings(reg, sp):
                      f"<div id='st-{sp.key}'>{tables}</div>")
         else:
             inner = "<p class='fh-lede'>Standings post once conference play begins.</p>"
-    crumb = f"<a href='/'>{NAME}</a> › <a href='/sports/{sp.key}/'>{esc(sp.name)}</a> › Standings"
+    crumb = f"<a href='/demo/'>{NAME}</a> › <a href='/sports/{sp.key}/'>{esc(sp.name)}</a> › Standings"
     label = "Season leaders" if sp.shape.value == "meet" else "Standings"
     return shell(page_title(f"{sp.name} {label.lower()}"),
                  sport_header(reg, sp, "standings/") + inner, crumb, f"← {sp.name}|/sports/{sp.key}/")
@@ -1534,7 +1537,7 @@ def render_sport_schedule(reg, sp):
                               ("changed", "Postponed / cancelled")]),
     ])
     inner = f"<div class='fh-section'>{bar}{contest_table(reg, rows, False, fid=f'sch-{sp.key}')}</div>"
-    crumb = f"<a href='/'>{NAME}</a> › <a href='/sports/{sp.key}/'>{esc(sp.name)}</a> › Schedule"
+    crumb = f"<a href='/demo/'>{NAME}</a> › <a href='/sports/{sp.key}/'>{esc(sp.name)}</a> › Schedule"
     return shell(page_title(f"{sp.name} schedule"),
                  sport_header(reg, sp, "schedule/") + inner, crumb, f"← {sp.name}|/sports/{sp.key}/")
 
@@ -1569,7 +1572,7 @@ def render_sport_champs(reg, sp):
                 "spring": "conclude in June"}[sp.season]
         inner = (f"<p class='fh-lede'>{esc(sp.name)} championships {esc(when)}. "
                  f"Brackets and qualifying information post as the postseason approaches.</p>")
-    crumb = f"<a href='/'>{NAME}</a> › <a href='/sports/{sp.key}/'>{esc(sp.name)}</a> › Championships"
+    crumb = f"<a href='/demo/'>{NAME}</a> › <a href='/sports/{sp.key}/'>{esc(sp.name)}</a> › Championships"
     return shell(page_title(f"{sp.name} championships"),
                  sport_header(reg, sp, "champions/") + inner, crumb, f"← {sp.name}|/sports/{sp.key}/")
 
@@ -1645,7 +1648,7 @@ def render_sport(reg, sport):
         body_inner = f"<div class='fh-overview n{min(3, len(sections))}'>{cols}</div>"
 
     body = sport_header(reg, sport) + body_inner
-    crumb = f"<a href='/'>{NAME}</a> › {esc(sport.name)}"
+    crumb = f"<a href='/demo/'>{NAME}</a> › {esc(sport.name)}"
     # 51 sport fronts are the most-linked pages on the site after the schools,
     # and every one of them was pasting as the generic fallback card
     return shell(page_title(f"{sport.name}"), body, crumb,
@@ -2188,7 +2191,7 @@ def render_school(reg, s):
 {info}
 {SEASON_JS}
 """
-    crumb = f"<a href='/'>{NAME}</a> › <a href='/schools/'>Schools</a> › {esc(name)}"
+    crumb = f"<a href='/demo/'>{NAME}</a> › <a href='/schools/'>Schools</a> › {esc(name)}"
     # THE CARD IS THE PANEL'S PHOTOGRAPH, not a second derivation of it. These
     # picked their lead independently — the panel prefers an editorial item and
     # the card preferred the last result — so a school leading on a lacrosse
@@ -2455,7 +2458,7 @@ def render_conference(reg, conf):
 {champs}
 {SEASON_JS}
 """
-    crumb = f"<a href='/'>{NAME}</a> › <a href='/#conferences'>Conferences</a> › {esc(conf['name'])}"
+    crumb = f"<a href='/demo/'>{NAME}</a> › <a href='/demo/#conferences'>Conferences</a> › {esc(conf['name'])}"
     return shell(page_title(f"{conf['name']}"), body, crumb, "← Conferences|/#conferences", org=True,
                  desc=(f"{conf['name']} — {len(members)} member schools in "
                        f"{conf['area']}. Standings, the composite schedule, league "
@@ -2512,7 +2515,7 @@ def render_athlete(reg, a):
 </div>
 {''.join(sections)}
 """
-    crumb = f"<a href='/'>{NAME}</a> › {reg.school_link(school)} › {esc(name)}"
+    crumb = f"<a href='/demo/'>{NAME}</a> › {reg.school_link(school)} › {esc(name)}"
     return shell(f"{name} — {school}", body, crumb, f"← {school}|{reg.school_url(school)}",
                  desc=(f"{name}, {school} — every result, mark and box-score line "
                        f"this season, with the contest each came from."))
@@ -2689,7 +2692,7 @@ def render_tour(reg):
 </div>
 {''.join(blocks)}
 """
-    crumb = f"<a href='/'>{NAME}</a> › Tour"
+    crumb = f"<a href='/demo/'>{NAME}</a> › Tour"
     return shell(page_title("Product tour"), body, crumb)
 
 
@@ -2742,7 +2745,7 @@ def render_scoreboard(reg):
 {bar}
 <div class="fh-filterable fh-scoredays" id="sb">{''.join(days)}</div>
 """
-    crumb = f"<a href='/'>{NAME}</a> › Scoreboard"
+    crumb = f"<a href='/demo/'>{NAME}</a> › Scoreboard"
     return shell(page_title(f"Scoreboard"), body, crumb,
                  desc=("Every JHSAA result and fixture, all 50 activities on one "
                        "board — filter by sport, classification, conference and day."))
@@ -3037,7 +3040,7 @@ def render_tournament(reg, t):
 {body_main}
 {render_qualifiers(reg, t)}
 """
-    crumb = (f"<a href='/'>{NAME}</a> › <a href='/championships/'>Championships</a> › "
+    crumb = (f"<a href='/demo/'>{NAME}</a> › <a href='/championships/'>Championships</a> › "
              f"<a href='/championships/{sp.key}/'>{esc(sp.name)}</a> › {esc(t.group)}")
     won = (f"{t.champion} are the champions." if t.champion else
            "Bracket, seeds and results." if t.status.value == "in_progress" else
@@ -3077,7 +3080,7 @@ def render_champ_sport(reg, sport):
 </div>
 <div class="fh-champgrid">{''.join(cards) or "<p class='fh-empty'>No championship is scheduled.</p>"}</div>
 """
-    crumb = f"<a href='/'>{NAME}</a> › <a href='/championships/'>Championships</a> › {esc(sport.name)}"
+    crumb = f"<a href='/demo/'>{NAME}</a> › <a href='/championships/'>Championships</a> › {esc(sport.name)}"
     return shell(page_title(f"{sport.name} Championships"), body, crumb,
                  "← Championships|/championships/",
                  desc=(f"JHSAA {sport.name} state championships — brackets, seeds, "
@@ -3151,7 +3154,7 @@ def render_championships(reg):
 {bar}
 <div class="fh-filterable fh-champbook" id="ch">{''.join(blocks)}</div>
 """
-    crumb = f"<a href='/'>{NAME}</a> › Championships"
+    crumb = f"<a href='/demo/'>{NAME}</a> › Championships"
     return shell(page_title("Championships"), body, crumb,
                  desc=(f"Every JHSAA state championship — {len(reg.tournaments)} "
                        f"across {len(reg.tour_by_sport)} activities, by sport and "
@@ -3209,7 +3212,7 @@ def render_schools_index(reg):
 {bar}
 <div class="fh-filterable fh-areas" id="schools-map">{''.join(blocks)}</div>
 """
-    crumb = f"<a href='/'>{NAME}</a> › Schools"
+    crumb = f"<a href='/demo/'>{NAME}</a> › Schools"
     return shell(page_title(f"Schools"), body, crumb,
                  desc=(f"All {len(reg.schools)} JHSAA member schools by conference and "
                        f"classification, each with its own athletics site."))
@@ -3236,7 +3239,7 @@ def render_confs_index(reg):
 </div>
 <div class="fh-confgrid">{''.join(blocks)}</div>
 """
-    crumb = f"<a href='/'>{NAME}</a> › Conferences"
+    crumb = f"<a href='/demo/'>{NAME}</a> › Conferences"
     return shell(page_title(f"Conferences"), body, crumb,
                  desc=(f"All {len(reg.confs)} JHSAA conferences — members, standings "
                        f"and the composite schedule for each league."))
@@ -3432,7 +3435,7 @@ def render_story(reg, st):
 </aside>
 </div>
 """
-    crumb = f"<a href='/'>{NAME}</a> › <a href='/news/'>News</a> › {esc(st['kicker'])}"
+    crumb = f"<a href='/demo/'>{NAME}</a> › <a href='/news/'>News</a> › {esc(st['kicker'])}"
     return shell(page_title(f"{st['head']}"), body, crumb, "← News|/news/", story=st,
                  desc=st["dek"], kind="article", published=st["date"],
                  image=(f"/img/news/{st['slug']}.jpg"
@@ -3468,7 +3471,7 @@ def render_news_index(reg):
 <div class="fh-newsbsky">{bsky_panel()}</div>
 {BSKY_JS}
 """
-    crumb = f"<a href='/'>{NAME}</a> › News"
+    crumb = f"<a href='/demo/'>{NAME}</a> › News"
     return shell(page_title(f"News"), body, crumb,
                  desc=("Competition coverage and association business from the "
                        "JHSAA — championships, eligibility, officiating and "
@@ -3646,7 +3649,7 @@ def render_404(reg):
   // home rather than nowhere.
   b.addEventListener("click", function () {{
     if (document.referrer && history.length > 1) history.back();
-    else location.href = "/";
+    else location.href = "/demo/";
   }});
 }})();
 </script>
@@ -3914,7 +3917,8 @@ def page_routes(reg):
     exist here whether or not anything renders them.
     """
     r: dict[str, tuple[str, object]] = {}
-    r["/"] = ("front", lambda: render_front(reg))
+    r["/"] = ("front", lambda: (ROOT / "site/sdk_landing.html").read_text(encoding="utf-8"))
+    r["/demo/"] = ("front", lambda: render_front(reg))
     r["/scoreboard/"] = ("scoreboard", lambda: render_scoreboard(reg))
     r["/tour/"] = ("tour", lambda: render_tour(reg))
     r["/schools/"] = ("index", lambda: render_schools_index(reg))
