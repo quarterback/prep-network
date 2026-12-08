@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "varsityapex"
+version = "0.1.0"
+description = "Recover and inspect structured sports results"
+readme = "SDK.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/quarterback/prep-network"
+
+[project.scripts]
+varsityapex = "varsityapex.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["varsityapex", "varsityapex.*"]
+namespaces = false
