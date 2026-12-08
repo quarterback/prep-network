@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VarsityApex — Python SDK for sports results</title>
-<meta name="description" content="VarsityApex is a Python SDK that turns published sports results into structured, checked data. It reads meet PDFs, swim results, scorebook CSVs and dual match cards.">
-<meta name="claude:search" content="Landing page for VarsityApex, a Python SDK that turns published sports results into checked data. It shows a scorebook import catching a bad total, install steps, supported formats and review rules. Swiss editorial layout with a scoreboard-yellow hero, ultramarine chapter and ink frames.">
+<title>VarsityApex: Python SDK for sports results</title>
+<meta name="description" content="VarsityApex is a Python SDK for importing high school sports results. It reads meet PDFs, swim results, scorebook CSVs and dual match cards, and checks the numbers before you publish.">
 <link rel="canonical" href="https://varsityapex.com/">
 <style>
 /* VOICE    Stated plainly. A spec sheet a sports information director trusts.
@@ -88,15 +87,13 @@ code{font-size:.88em;overflow-wrap:anywhere}
 
 /* hero */
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
-.hero .tag{font:500 16px var(--text);margin:0 0 28px}
 
 /* the picture: source beside import */
 .head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 56px;align-items:end;margin-bottom:40px}
 .head p{margin:0}
 .proof{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);border:var(--frame) solid var(--ink);background:var(--ink);gap:var(--frame)}
 .pane{background:var(--bg);display:flex;flex-direction:column}
-.pane__head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:12px 16px;border-bottom:var(--frame) solid var(--ink);font-weight:500;font-size:15px}
-.pane__head span:last-child{font:13px var(--mono);color:var(--ink-soft)}
+.pane__head{margin:0;padding:12px 16px;border-bottom:var(--frame) solid var(--ink);font:800 18px/1.2 var(--text)}
 .src{margin:0;padding:14px 0;font:13px/1.75 var(--mono);overflow-x:auto;white-space:pre;flex:1}
 .src span{display:block;padding:0 16px}
 .src .hl{background:var(--lead)}
@@ -214,10 +211,9 @@ td:first-child{white-space:nowrap}
 
 <section class="block block--lead hero" aria-labelledby="hero-title">
   <div class="wrap">
-    <p class="tag">Python SDK · version 0.1.0</p>
-    <h1 id="hero-title">Turn published results into checked data.</h1>
-    <p class="subtitle">For meet PDFs, swim results, scorebooks and dual match cards.</p>
-    <p class="intro">VarsityApex reads the documents schools and meet managers already publish. It returns structured records, a pass or fail result for every check and the school names it matched. Every import waits for a person to review it.</p>
+    <h1 id="hero-title">A Python SDK for high school sports results</h1>
+    <p class="subtitle">It reads meet PDFs, swim results, scorebook CSVs and dual match cards.</p>
+    <p class="intro">You get structured records back, with a pass or fail result for each check and the school names it matched. A person reviews each import before anything is published.</p>
     <div class="actions">
       <a class="btn" href="#quickstart">Install the SDK</a>
       <a class="btn btn--plain" href="https://github.com/quarterback/varsity-apex-sdk">Read the source ↗</a>
@@ -228,18 +224,18 @@ td:first-child{white-space:nowrap}
 <section class="block" aria-labelledby="proof-title">
   <div class="wrap">
     <div class="head">
-      <h2 id="proof-title">It checks the arithmetic.</h2>
-      <p class="intro">This scorebook says Norview scored 58. Its player rows add to 53, and so do its quarters. The SDK reads the file, keeps the printed score and flags both totals for review.</p>
+      <h2 id="proof-title">How the SDK catches a bad total</h2>
+      <p class="intro">In this scorebook, Norview's totals row says 58 points. The player rows add to 53, and so do the quarters. The SDK keeps the printed final score of 53 and marks both totals as failed.</p>
     </div>
 
     <div class="proof">
       <div class="pane">
-        <div class="pane__head"><span>Source</span><span>scorebook CSV</span></div>
+        <h3 class="pane__head">Scorebook file</h3>
 <pre class="src" aria-label="Scorebook rows"><span class="c">GAME,JHSAA-BB-2027-09901,2027-01-19,Boys Basketball</span><span>TEAM,home,Norview,NOR,Cascade Valley League,53</span><span>TEAM,away,Sage Summit,SAG,Copper Lake Athletic Conference,49</span><span class="hl">LINESCORE,NOR,14,11,20,13,,53</span><span>LINESCORE,SAG,10,15,12,12,,49</span><span class="c">PLAYER,NOR,5,"Rasmussen, Tobias",…,20</span><span class="c">PLAYER,NOR,14,"Achebe, Nnamdi",…,14</span><span class="c">PLAYER,NOR,23,"Lindqvist, Sven",…,9</span><span class="c">PLAYER,NOR,8,"Moreau, Julien",…,8</span><span class="c">PLAYER,NOR,31,"Batbayar, Otgon",…,2</span><span class="hl">TOTALS,NOR,,,,,120,22-48,4-13,…,58</span></pre>
       </div>
       <div class="arrow" aria-hidden="true"><span>→</span></div>
       <div class="pane">
-        <div class="pane__head"><span>Import</span><span>varsityapex.import/0.1</span></div>
+        <h3 class="pane__head">SDK import</h3>
         <div class="score">
           <h3>Sage Summit at Norview</h3><b>53-49</b>
           <small>Final · Boys Basketball · 2027-01-19</small>
@@ -250,20 +246,20 @@ td:first-child{white-space:nowrap}
           <li><span class="st st--fail">fail</span><span>period_totals<span class="why">Quarters add to 58. The final is 53.</span></span></li>
           <li><span class="st st--fail">fail</span><span>box_total:pts<span class="why">Totals row says 58. Player rows add to 53.</span></span></li>
           <li><span class="st st--pass">pass</span><span>box_total:reb</span></li>
-          <li><span class="st st--nc">not_checked</span><span>box_total:fg<span class="why">Made-attempted pairs report not_checked.</span></span></li>
+          <li><span class="st st--nc">not_checked</span><span>box_total:fg<span class="why">Shooting columns such as 22-48 are not summed.</span></span></li>
           <li><span class="st st--nc">not_checked</span><span>school_resolution<span class="why">Names kept as printed. Pass a school list to match them.</span></span></li>
         </ul>
         <div class="review"><span>reviewState <b>needs_review</b></span><span>sourceSha256 892a4cb79ff1…</span></div>
       </div>
     </div>
-    <p class="note">Selected rows from real SDK output on <code>scorebook-basketball-badtotals.csv</code>, a test fixture from a fictional association. The full import runs 20 checks.</p>
+    <p class="note">These rows come from the SDK's output for the test file <code>scorebook-basketball-badtotals.csv</code>. The association in it is fictional. The full import runs 20 checks.</p>
   </div>
 </section>
 
 <section class="block block--deeper" id="quickstart" aria-labelledby="qs-title">
   <div class="wrap">
-    <h2 id="qs-title">Run it on your machine.</h2>
-    <p class="intro">Python 3.10 or later. The SDK uses only the standard library and runs entirely on your machine.</p>
+    <h2 id="qs-title">Install and run</h2>
+    <p class="intro">You need Python 3.10 or later. The SDK uses only the standard library and runs on your own machine.</p>
     <div class="steps">
       <div class="step">
         <h3>Install</h3>
@@ -281,7 +277,7 @@ result.to_json("results.json")</code></pre><button class="copy" type="button">Co
       </div>
       <div class="step">
         <h3>Import from the command line</h3>
-        <p>Exit code 1 means a check failed. Exit code 2 means an input error.</p>
+        <p>Exit code 1 means a check failed. Exit code 2 means the SDK could not read the input.</p>
         <div class="code"><pre><code>varsityapex import scorebook.csv \
   --schools schools.json \
   --out results.json \
@@ -294,8 +290,8 @@ result.to_json("results.json")</code></pre><button class="copy" type="button">Co
 
 <section class="block" id="formats" aria-labelledby="fm-title">
   <div class="wrap">
-    <h2 id="fm-title">Four formats, read exactly.</h2>
-    <p class="intro">Each adapter reads one format. Scanned pages need OCR before import.</p>
+    <h2 id="fm-title">Supported formats</h2>
+    <p class="intro">Each adapter reads one format. Scanned pages need OCR first.</p>
     <table>
       <thead><tr><th>Adapter</th><th>Source</th><th>Records</th></tr></thead>
       <tbody>
@@ -310,11 +306,11 @@ result.to_json("results.json")</code></pre><button class="copy" type="button">Co
 
 <section class="block block--deep" id="review" aria-labelledby="rv-title">
   <div class="wrap">
-    <h2 id="rv-title">A person signs off on every result.</h2>
-    <p class="intro">Every import carries the review state <code>needs_review</code>. The checks tell the reviewer where to look.</p>
+    <h2 id="rv-title">How review works</h2>
+    <p class="intro">Every import is marked <code>needs_review</code>. The checks show the reviewer where to look.</p>
     <div class="rules">
       <div>
-        <h3>Three results per check</h3>
+        <h3>Check results</h3>
         <dl>
           <dt>pass</dt><dd>The check ran and the numbers agree.</dd>
           <dt>fail</dt><dd>The check ran and found a conflict.</dd>
@@ -322,11 +318,11 @@ result.to_json("results.json")</code></pre><button class="copy" type="button">Co
         </dl>
       </div>
       <div>
-        <h3>The source stays attached</h3>
+        <h3>Source file</h3>
         <p>Each record carries the SHA-256 hash of the file it came from and the adapter version that read it. The hash identifies the file. Confirm the results against the source itself.</p>
       </div>
       <div>
-        <h3>School names, matched in the open</h3>
+        <h3>School names</h3>
         <p>Pass a list of known schools. Exact and close matches link to it. Fuzzy matches link and appear in the report for you to confirm. Names that match more than one school stay as printed, with the candidates listed.</p>
       </div>
     </div>
@@ -335,22 +331,22 @@ result.to_json("results.json")</code></pre><button class="copy" type="button">Co
 
 <section class="block" aria-labelledby="sp-title">
   <div class="wrap">
-    <h2 id="sp-title">One PDF, seven meets.</h2>
-    <p class="intro">A 237-page Hy-Tek track and field specimen with a text layer, read by the Prep Network parser the SDK comes from.</p>
+    <h2 id="sp-title">Tested on a <span style="white-space:nowrap">237-page</span> meet PDF</h2>
+    <p class="intro">The Prep Network parser, which the SDK comes from, read this Hy-Tek track and field file. It has a text layer and holds seven meets.</p>
     <div class="board">
       <div><b>7,192</b><span>results</span></div>
       <div><b>71</b><span>schools</span></div>
       <div><b>73</b><span>relay events</span></div>
       <div><b>7</b><span>meets</span></div>
     </div>
-    <p class="note">Source: the <a href="https://github.com/quarterback/prep-network#readme">Prep Network README and fixture tests ↗</a>. A documented result for this file.</p>
+    <p class="note">Source: the <a href="https://github.com/quarterback/prep-network#readme">Prep Network README and fixture tests ↗</a>.</p>
   </div>
 </section>
 
 <section class="block block--deeper" aria-labelledby="rf-title">
   <div class="wrap">
-    <h2 id="rf-title">See it run a whole association.</h2>
-    <p class="intro">The reference site builds association, school and conference pages from the same record model, using a fictional association.</p>
+    <h2 id="rf-title">Reference site</h2>
+    <p class="intro">The reference site uses the same record model to build pages for a fictional association, its schools and its conferences.</p>
     <div class="doors">
       <a class="door" href="/demo/"><h3>Open the reference site →</h3><p>Jefferson High School Activities Association: scoreboards, meet results, championships and brackets.</p></a>
       <a class="door" href="/tour/"><h3>Tour the reference pages →</h3><p>A guided walk through each page type the record model supports.</p></a>
@@ -360,7 +356,7 @@ result.to_json("results.json")</code></pre><button class="copy" type="button">Co
 
 <section class="block block--ink strip" aria-labelledby="st-title">
   <div class="wrap">
-    <h2 id="st-title">Install VarsityApex.</h2>
+    <h2 id="st-title">Install VarsityApex</h2>
     <div class="code"><pre><code>python -m pip install 'git+https://github.com/quarterback/varsity-apex-sdk.git'</code></pre><button class="copy" type="button">Copy</button></div>
   </div>
 </section>
@@ -371,8 +367,8 @@ result.to_json("results.json")</code></pre><button class="copy" type="button">Co
   <div class="wrap">
     <div>
       <h2>Colophon, with Digressions</h2>
-      <p>The Norview totals are wrong on purpose. The fixture was written to fail.</p>
-      <p>↳ Set in PP Formula Extended, PP Neue Montreal and Azeret Mono. One static page, built with the reference site.</p>
+      <p>The Norview scorebook is a test file with deliberate errors.</p>
+      <p>↳ Set in PP Formula Extended, PP Neue Montreal and Azeret Mono. This page is built and deployed with the reference site.</p>
     </div>
     <div>
       <p>The SDK is MIT-licensed. <a href="https://github.com/quarterback/varsity-apex-sdk">SDK source ↗</a></p>
