@@ -3,31 +3,395 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="VarsityApex is a Python SDK for recovering and validating sports results from published source documents.">
-<title>VarsityApex — Sports results infrastructure</title>
+<title>VarsityApex — Python SDK for sports results</title>
+<meta name="description" content="VarsityApex is a Python SDK that turns published sports results into structured, checked data. It reads meet PDFs, swim results, scorebook CSVs and dual match cards.">
+<meta name="claude:search" content="Landing page for VarsityApex, a Python SDK that turns published sports results into checked data. It shows a scorebook import catching a bad total, install steps, supported formats and review rules. Swiss editorial layout with a scoreboard-yellow hero, ultramarine chapter and ink frames.">
 <link rel="canonical" href="https://varsityapex.com/">
 <style>
-:root{color-scheme:light;--paper:#faf9f4;--ink:#162521;--muted:#43524e;--line:#aab5ac;--green:#134b37;--panel:#e9eee7;--white:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,sans-serif}main,nav,footer{width:min(1100px,calc(100% - 40px));margin:auto}nav{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:18px 0}nav strong{font-size:1.5rem;letter-spacing:-.04em}.navlinks{display:flex;gap:20px;flex-wrap:wrap}a{color:var(--green);text-underline-offset:3px}a:focus-visible,button:focus-visible{outline:3px solid #b05713;outline-offset:4px}header{padding:62px 0 46px;max-width:800px}h1{font-size:clamp(2.8rem,6vw,5.1rem);letter-spacing:-.065em;line-height:1.01;margin:12px 0 22px;font-weight:700}header p{font-size:1.15rem;max-width:63ch}h2{font-size:1.7rem;line-height:1.2;letter-spacing:-.03em;margin:0 0 16px}h3{font-size:1.1rem;margin:0 0 8px}section{padding:34px 0;border-top:1px solid var(--line)}p{margin:0 0 14px}.meta{font:12px/1.5 ui-monospace,monospace;color:var(--muted);letter-spacing:.03em}pre{font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;padding:16px;overflow:auto;white-space:pre;background:var(--panel);border-left:3px solid var(--green)}code{font-family:ui-monospace,monospace}.split{display:grid;grid-template-columns:1fr 1fr;gap:24px}.split>*{min-width:0}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}.metrics div{border-top:2px solid var(--green);padding:12px 0}.metrics strong{display:block;font-size:clamp(1.6rem,4vw,2.8rem);letter-spacing:-.04em;line-height:1.1}.small{font-size:14px;color:var(--muted)}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--muted)}.cta{display:inline-block;padding:10px 16px;background:var(--green);color:var(--white);text-decoration:none;font-weight:600;margin-right:12px}.formats{margin:18px 0}.demo{background:var(--panel);padding:24px;margin:16px 0}.demo p{max-width:70ch}footer{padding:20px 0 36px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}@media(max-width:720px){.split{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}header{padding:40px 0 30px}th,td{padding:9px 5px}}
+/* VOICE    Stated plainly. A spec sheet a sports information director trusts.
+   IDEA     The scoreboard and the scorer's sheet: what was printed, what adds up.
+   PICTURE  A real import: the corrupt scorebook rows beside the checks that catch them.
+   COLOUR   VarsityApex colourway in the Chromatic Editorial roles: white ground, ink frames,
+            scoreboard yellow lead, ultramarine deep, red only for a failed check.
+   TYPE     PP Formula Extended (display) · PP Neue Montreal (text) · Azeret Mono (code).
+   LAYOUT   Front door: ink bar with yellow rule, lead hero, chapters on bg and bg-deeper,
+            one deep chapter, ink strip, Colophon, with Digressions. Square frames, 2px ink. */
+@font-face{font-family:"PP Formula Extended";font-weight:700;font-display:swap;src:url('fonts/PPFormula-ExtendedBold.woff') format('woff')}
+@font-face{font-family:"PP Neue Montreal";font-weight:400;font-display:swap;src:url('fonts/PPNeueMontreal-Book.woff2') format('woff2')}
+@font-face{font-family:"PP Neue Montreal";font-weight:500;font-display:swap;src:url('fonts/PPNeueMontreal-Medium.woff2') format('woff2')}
+@font-face{font-family:"PP Neue Montreal";font-weight:800;font-display:swap;src:url('fonts/PPNeueMontreal-Extrabold.woff2') format('woff2')}
+@font-face{font-family:"Azeret Mono";font-weight:100 900;font-display:swap;src:url('fonts/azeret-mono-variable.woff2') format('woff2')}
+
+:root{
+  color-scheme:light;
+  /* pigments */
+  --pig-snow:#ffffff;--pig-steel:#eceff4;--pig-carbon:#111114;--pig-slate:#4a4f59;
+  --pig-scoreboard:#ffd319;--pig-ultramarine:#1a2bd6;--pig-flag:#c41e14;--pig-hatch:#d5dae3;
+  /* roles */
+  --bg:var(--pig-snow);--bg-deeper:var(--pig-steel);--ink:var(--pig-carbon);--ink-soft:var(--pig-slate);
+  --rule:var(--pig-hatch);--accent:var(--pig-ultramarine);
+  --lead:var(--pig-scoreboard);--on-lead:var(--pig-carbon);--deep:var(--pig-ultramarine);--on-deep:var(--pig-snow);
+  --fail:var(--pig-flag);
+  --display:"PP Formula Extended","Helvetica Neue",Arial,sans-serif;
+  --text:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;
+  --mono:"Azeret Mono",ui-monospace,Menlo,monospace;
+  --frame:2px;--wrap:1280px;--gutter:max(20px,4vw);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.55 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration-thickness:var(--frame);text-underline-offset:4px}
+a:hover{color:var(--ink)}
+:focus-visible{outline:var(--frame) solid var(--accent);outline-offset:3px}
+::selection{background:var(--lead);color:var(--on-lead)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--bg);padding:8px 12px}
+.skip:focus{left:8px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding-inline:var(--gutter)}
+.block{padding-block:clamp(48px,7vw,104px)}
+.block--deeper{background:var(--bg-deeper)}
+.block--lead{background:var(--lead);color:var(--on-lead)}
+.block--lead a{color:var(--on-lead)}
+.block--deep{background:var(--deep);color:var(--on-deep)}
+.block--deep a{color:var(--on-deep)}
+.block--ink{background:var(--ink);color:var(--bg)}
+.block--ink a{color:var(--bg)}
+.block--deep :focus-visible,.block--ink :focus-visible,.block--lead :focus-visible{outline-color:currentColor}
+
+/* top bar */
+.bar{background:var(--ink);color:var(--bg);border-bottom:8px solid var(--lead)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 28px;padding-block:16px}
+.mark{font:700 20px/1 var(--display);letter-spacing:-.01em;color:var(--bg);text-decoration:none}
+.bar nav{display:flex;flex-wrap:wrap;gap:4px 22px;font-weight:500;font-size:16px}
+.bar nav a{color:var(--bg);text-decoration:none;padding-block:6px}
+.bar nav a:hover{color:var(--lead)}
+
+/* type */
+h1,h2{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance}
+h1{font-size:clamp(42px,7.4vw,104px);line-height:.94;letter-spacing:-.035em;max-width:13ch}
+h2{font-size:clamp(30px,4.8vw,64px);line-height:.98;letter-spacing:-.03em;max-width:16ch}
+h3{font:800 clamp(22px,2.4vw,32px)/1.1 var(--text);letter-spacing:-.01em;margin:0}
+.subtitle{font:500 clamp(22px,2.6vw,36px)/1.15 var(--text);letter-spacing:-.01em;margin:28px 0 0;max-width:30ch}
+.intro{font-size:clamp(18px,1.6vw,22px);line-height:1.45;max-width:62ch;margin:18px 0 0}
+p{margin:0 0 14px;max-width:72ch}
+.soft{color:var(--ink-soft)}
+.note{font-size:14px;color:var(--ink-soft);margin-top:14px}
+code,pre{font-family:var(--mono)}
+code{font-size:.88em;overflow-wrap:anywhere}
+
+/* buttons */
+.actions{display:flex;flex-wrap:wrap;gap:16px;margin-top:36px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;font:500 17px var(--text);text-decoration:none;border:var(--frame) solid var(--ink);background:var(--ink);color:var(--bg);box-shadow:4px 4px 0 var(--ink);transition:transform .12s ease,box-shadow .12s ease}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink);color:var(--bg)}
+.btn--plain{background:var(--bg);color:var(--ink)}
+.btn--plain:hover{color:var(--ink)}
+.block--lead .btn{color:var(--bg)}.block--lead .btn--plain{color:var(--ink)}
+
+/* hero */
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.hero .tag{font:500 16px var(--text);margin:0 0 28px}
+
+/* the picture: source beside import */
+.head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 56px;align-items:end;margin-bottom:40px}
+.head p{margin:0}
+.proof{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);border:var(--frame) solid var(--ink);background:var(--ink);gap:var(--frame)}
+.pane{background:var(--bg);display:flex;flex-direction:column}
+.pane__head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:12px 16px;border-bottom:var(--frame) solid var(--ink);font-weight:500;font-size:15px}
+.pane__head span:last-child{font:13px var(--mono);color:var(--ink-soft)}
+.src{margin:0;padding:14px 0;font:13px/1.75 var(--mono);overflow-x:auto;white-space:pre;flex:1}
+.src span{display:block;padding:0 16px}
+.src .hl{background:var(--lead)}
+.src .c{color:var(--ink-soft)}
+.arrow{background:var(--lead);display:grid;place-items:center;font:700 28px var(--display)}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:16px;border-bottom:var(--frame) solid var(--ink)}
+.score b{font:700 clamp(28px,3vw,40px)/1 var(--display);letter-spacing:-.02em;white-space:nowrap}
+.score small{grid-column:1/-1;font:13px var(--mono);color:var(--ink-soft)}
+.checks{list-style:none;margin:0;padding:0;font:14px/1.4 var(--mono)}
+.checks li{display:grid;grid-template-columns:116px minmax(0,1fr);gap:12px;padding:9px 16px;border-bottom:1px solid var(--rule);align-items:baseline}
+.st{white-space:nowrap;font-weight:600;padding:2px 8px;text-align:center;border:var(--frame) solid var(--ink)}
+.st--pass{background:var(--bg)}
+.st--fail{background:var(--fail);border-color:var(--fail);color:#fff}
+.st--nc{background:repeating-linear-gradient(135deg,var(--bg-deeper) 0 5px,var(--rule) 5px 7px)}
+.why{display:block;font:14px/1.4 var(--text);color:var(--ink-soft);margin-top:2px}
+.review{margin-top:auto;padding:14px 16px;background:var(--ink);color:var(--bg);font:14px var(--mono);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px}
+.review b{color:var(--lead);font-weight:600}
+
+/* quickstart */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--frame);background:var(--ink);border:var(--frame) solid var(--ink);margin-top:40px}
+.step{background:var(--bg);padding:20px;display:flex;flex-direction:column;gap:12px}
+.step p{font-size:16px;margin:0}
+.code{position:relative;background:var(--bg-deeper);border:var(--frame) solid var(--ink);margin-top:auto}
+.code pre{margin:0;padding:14px 16px;padding-right:72px;font-size:13px;line-height:1.6;overflow-x:auto}
+.code--wrap pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.copy{position:absolute;top:6px;right:6px;min-height:36px;padding:4px 10px;font:500 13px var(--text);background:var(--bg);color:var(--ink);border:var(--frame) solid var(--ink);cursor:pointer}
+.copy:hover{background:var(--lead)}
+
+/* tables */
+table{width:100%;border-collapse:collapse;margin-top:32px;border-top:var(--frame) solid var(--ink)}
+th,td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:1px solid var(--ink)}
+th{font-weight:500;font-size:15px;color:var(--ink-soft)}
+td:first-child{white-space:nowrap}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* deep chapter */
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 48px;margin-top:48px;border-top:var(--frame) solid currentColor;padding-top:28px}
+.rules h3{margin-bottom:12px}
+.rules p{font-size:17px}
+.rules dl{margin:0;display:grid;gap:10px}
+.rules dt{font:600 15px var(--mono)}
+.rules dd{margin:0 0 4px;font-size:17px}
+
+/* specimen: a scoreboard line */
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:var(--frame) solid var(--ink);margin-top:40px}
+.board div{padding:18px 20px;border-left:var(--frame) solid var(--ink)}
+.board div:first-child{border-left:0}
+.board b{display:block;font:700 clamp(32px,4.6vw,64px)/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.board span{font-size:16px;color:var(--ink-soft)}
+
+/* doors */
+.doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--frame);background:var(--ink);border:var(--frame) solid var(--ink);margin-top:40px}
+.door{background:var(--bg);padding:24px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:10px;min-height:180px}
+.door h3{font-size:clamp(22px,2.2vw,30px)}
+.door p{font-size:16px;color:var(--ink-soft);margin:0}
+.door:hover{background:var(--lead);color:var(--ink)}
+.door:hover p{color:var(--ink)}
+
+/* strip + colophon */
+.strip .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 40px;align-items:center}
+.strip h2{color:var(--bg);max-width:none;font-size:clamp(28px,3.6vw,48px)}
+.strip .code{background:transparent;border-color:var(--bg);margin:0}
+.strip .code pre{color:var(--bg)}
+.strip .copy{background:var(--ink);color:var(--bg);border-color:var(--bg)}
+.strip .copy:hover{background:var(--lead);color:var(--ink)}
+.colophon{padding-block:40px 56px;font-size:14px;color:var(--ink-soft)}
+.colophon .wrap{border-top:var(--frame) solid var(--ink);padding-top:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px}
+.colophon h2{font:800 16px var(--text);letter-spacing:0;color:var(--ink);margin-bottom:8px;max-width:none}
+.colophon p{max-width:78ch;margin:0 0 8px}
+
+@media (max-width:980px){
+  .steps,.rules{grid-template-columns:minmax(0,1fr)}
+  .head{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:860px){
+  .proof{grid-template-columns:minmax(0,1fr)}
+  .arrow{min-height:48px}
+  .arrow span{transform:rotate(90deg)}
+  .board{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .board div:nth-child(3){border-left:0}
+  .board div:nth-child(n+3){border-top:var(--frame) solid var(--ink)}
+  .strip .wrap,.colophon .wrap{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+  body{font-size:17px}
+  .doors{grid-template-columns:minmax(0,1fr)}
+  .checks li{grid-template-columns:118px minmax(0,1fr);padding-inline:12px}
+  .st{font-size:12px;padding-inline:4px}
+  table,thead,tbody,tr,td{display:block}
+  thead{display:none}
+  tr{padding-block:12px;border-bottom:1px solid var(--ink)}
+  td{border:0;padding:2px 0}
+  td:first-child{font-weight:500}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<nav><strong>VarsityApex</strong><div class="navlinks"><a href="https://github.com/quarterback/varsity-apex-sdk">GitHub</a><a href="#formats">Formats</a><a href="#quickstart">Quickstart</a><a href="/demo/">Reference site</a></div></nav>
-<main>
-<header><div class="meta">PYTHON SDK / OPEN-SOURCE SPORTS DATA</div><h1>Get sports results out of documents.</h1><p>Recover, normalize and inspect results from meet reports, scorebooks and match cards. Preserve the original source, flag inconsistencies and export structured data that another application can use.</p><a class="cta" href="#quickstart">Get started</a><a href="/demo/">Explore the reference implementation</a></header>
-<section aria-labelledby="specimen"><h2 id="specimen">One PDF. Seven meets.</h2><p>A real 237-page track and field format specimen in Prep Network produced these results in the existing parser. The file contains embedded text rather than scanned pages.</p><div class="metrics"><div><strong>7,192</strong>results</div><div><strong>71</strong>schools</div><div><strong>73</strong>relay events</div><div><strong>7</strong>meets</div></div><p class="small">Source: <a href="https://github.com/quarterback/prep-network">Prep Network README and fixture tests</a>. This is a documented extraction result, not a benchmark of arbitrary PDFs.</p></section>
-<section id="quickstart"><h2>Run it locally</h2><div class="split"><div><h3>Install from source</h3><pre>git clone https://github.com/quarterback/varsity-apex-sdk.git
-cd varsity-apex-sdk
-python -m pip install .</pre><p class="small">Python 3.10+. No runtime dependencies. Initial source release; no PyPI publication claimed.</p></div><div><h3>Import and inspect</h3><pre>from varsityapex import ingest
+<a class="skip" href="#main">Skip to content</a>
 
-results = ingest("championships.pdf",
-                 adapter="hytek_pdf")
-results.to_json("results.json")</pre><p>Use the CLI for the same workflow.</p><pre>varsityapex import scorebook.csv \
-  --out results.json --fail-on-findings</pre></div></div><p>Imports remain candidates for review. Checks report pass, fail or not checked. No result is published automatically.</p><p><a href="https://github.com/quarterback/varsity-apex-sdk/blob/main/README.md">SDK documentation</a></p></section>
-<section id="formats"><h2>Supported input formats</h2><table class="formats"><thead><tr><th>Format</th><th>Output</th></tr></thead><tbody><tr><td>Hy-Tek track and field text-layer PDF</td><td>Meets, events, marks, places, relay entries</td></tr><tr><td>Hy-Tek swimming text report</td><td>Meets, individual and relay results</td></tr><tr><td>Tagged scorebook CSV</td><td>Games, period scores, player rows and printed totals</td></tr><tr><td>Fixed-width dual match card</td><td>Teams, individual match lines and scores</td></tr></tbody></table><p class="small">Format-specific adapters, not general OCR or support for every export from every vendor.</p></section>
-<section><h2>Three contest types</h2><div class="split"><div><h3>Meet</h3><p>Many teams, many events. Measured marks, places, ratings and team scores.</p><h3>Dual</h3><p>Two teams, ordered individual contests, individual results and team points.</p></div><div><h3>Game</h3><p>Two teams, final scores, periods and optional box scores.</p><h3>Championships</h3><p>Tournament models and bracket geometry are available independently of any particular website.</p></div></div><p>School resolution reports ambiguity rather than silently picking a match. The SDK records the source hash, adapter and review findings.</p></section>
-<section><h2>See what can be built with the model</h2><div class="demo"><div class="meta">REFERENCE APPLICATION / FICTIONAL ASSOCIATION</div><h3>Jefferson High School Activities Association</h3><p>The existing VarsityApex demonstration builds association, school and conference sites from a shared record model. Explore live-style scoreboards, meet results, championships and brackets using the fictional Jefferson dataset.</p><a class="cta" href="/demo/">Open reference site</a><a href="/tour/">Tour the reference pages</a></div><p class="small">The demonstration predates the standalone SDK and uses the same underlying source primitives. Package integration is a separate step.</p></section>
+<header class="bar">
+  <div class="wrap">
+    <a class="mark" href="/">VarsityApex</a>
+    <nav aria-label="Site">
+      <a href="#quickstart">Quickstart</a>
+      <a href="#formats">Formats</a>
+      <a href="#review">Review</a>
+      <a href="/demo/">Reference site</a>
+      <a href="https://github.com/quarterback/varsity-apex-sdk">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="block block--lead hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <p class="tag">Python SDK · version 0.1.0</p>
+    <h1 id="hero-title">Turn published results into checked data.</h1>
+    <p class="subtitle">For meet PDFs, swim results, scorebooks and dual match cards.</p>
+    <p class="intro">VarsityApex reads the documents schools and meet managers already publish. It returns structured records, a pass or fail result for every check and the school names it matched. Every import waits for a person to review it.</p>
+    <div class="actions">
+      <a class="btn" href="#quickstart">Install the SDK</a>
+      <a class="btn btn--plain" href="https://github.com/quarterback/varsity-apex-sdk">Read the source ↗</a>
+    </div>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="proof-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="proof-title">It checks the arithmetic.</h2>
+      <p class="intro">This scorebook says Norview scored 58. Its player rows add to 53, and so do its quarters. The SDK reads the file, keeps the printed score and flags both totals for review.</p>
+    </div>
+
+    <div class="proof">
+      <div class="pane">
+        <div class="pane__head"><span>Source</span><span>scorebook CSV</span></div>
+<pre class="src" aria-label="Scorebook rows"><span class="c">GAME,JHSAA-BB-2027-09901,2027-01-19,Boys Basketball</span><span>TEAM,home,Norview,NOR,Cascade Valley League,53</span><span>TEAM,away,Sage Summit,SAG,Copper Lake Athletic Conference,49</span><span class="hl">LINESCORE,NOR,14,11,20,13,,53</span><span>LINESCORE,SAG,10,15,12,12,,49</span><span class="c">PLAYER,NOR,5,"Rasmussen, Tobias",…,20</span><span class="c">PLAYER,NOR,14,"Achebe, Nnamdi",…,14</span><span class="c">PLAYER,NOR,23,"Lindqvist, Sven",…,9</span><span class="c">PLAYER,NOR,8,"Moreau, Julien",…,8</span><span class="c">PLAYER,NOR,31,"Batbayar, Otgon",…,2</span><span class="hl">TOTALS,NOR,,,,,120,22-48,4-13,…,58</span></pre>
+      </div>
+      <div class="arrow" aria-hidden="true"><span>→</span></div>
+      <div class="pane">
+        <div class="pane__head"><span>Import</span><span>varsityapex.import/0.1</span></div>
+        <div class="score">
+          <h3>Sage Summit at Norview</h3><b>53-49</b>
+          <small>Final · Boys Basketball · 2027-01-19</small>
+        </div>
+        <ul class="checks">
+          <li><span class="st st--pass">pass</span><span>teams</span></li>
+          <li><span class="st st--pass">pass</span><span>final_score</span></li>
+          <li><span class="st st--fail">fail</span><span>period_totals<span class="why">Quarters add to 58. The final is 53.</span></span></li>
+          <li><span class="st st--fail">fail</span><span>box_total:pts<span class="why">Totals row says 58. Player rows add to 53.</span></span></li>
+          <li><span class="st st--pass">pass</span><span>box_total:reb</span></li>
+          <li><span class="st st--nc">not_checked</span><span>box_total:fg<span class="why">Made-attempted pairs report not_checked.</span></span></li>
+          <li><span class="st st--nc">not_checked</span><span>school_resolution<span class="why">Names kept as printed. Pass a school list to match them.</span></span></li>
+        </ul>
+        <div class="review"><span>reviewState <b>needs_review</b></span><span>sourceSha256 892a4cb79ff1…</span></div>
+      </div>
+    </div>
+    <p class="note">Selected rows from real SDK output on <code>scorebook-basketball-badtotals.csv</code>, a test fixture from a fictional association. The full import runs 20 checks.</p>
+  </div>
+</section>
+
+<section class="block block--deeper" id="quickstart" aria-labelledby="qs-title">
+  <div class="wrap">
+    <h2 id="qs-title">Run it on your machine.</h2>
+    <p class="intro">Python 3.10 or later. The SDK uses only the standard library and runs entirely on your machine.</p>
+    <div class="steps">
+      <div class="step">
+        <h3>Install</h3>
+        <p>From GitHub, with pip.</p>
+        <div class="code code--wrap"><pre><code>python -m pip install 'git+https://github.com/quarterback/varsity-apex-sdk.git'</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
+      <div class="step">
+        <h3>Import in Python</h3>
+        <p>Name the adapter, or let the SDK detect the format.</p>
+        <div class="code"><pre><code>from varsityapex import ingest
+
+result = ingest("championships.pdf",
+                adapter="hytek_pdf")
+result.to_json("results.json")</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
+      <div class="step">
+        <h3>Import from the command line</h3>
+        <p>Exit code 1 means a check failed. Exit code 2 means an input error.</p>
+        <div class="code"><pre><code>varsityapex import scorebook.csv \
+  --schools schools.json \
+  --out results.json \
+  --fail-on-findings</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
+    </div>
+    <p class="note">Full options and the record format are in the <a href="https://github.com/quarterback/varsity-apex-sdk#readme">SDK README ↗</a>.</p>
+  </div>
+</section>
+
+<section class="block" id="formats" aria-labelledby="fm-title">
+  <div class="wrap">
+    <h2 id="fm-title">Four formats, read exactly.</h2>
+    <p class="intro">Each adapter reads one format. Scanned pages need OCR before import.</p>
+    <table>
+      <thead><tr><th>Adapter</th><th>Source</th><th>Records</th></tr></thead>
+      <tbody>
+        <tr><td><code>hytek_pdf</code></td><td>Hy-Tek track and field results PDF with a text layer</td><td>Meets, events, marks, places and relay entries</td></tr>
+        <tr><td><code>hytek_swim</code></td><td>Hy-Tek swimming results as text</td><td>Meets with individual and relay results</td></tr>
+        <tr><td><code>scorebook_csv</code></td><td>Scorebook CSV with GAME, TEAM and PLAYER rows</td><td>Games, period scores, player rows and printed totals</td></tr>
+        <tr><td><code>dual_card</code></td><td>Fixed-width dual match card</td><td>Teams, individual match lines and team points</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="block block--deep" id="review" aria-labelledby="rv-title">
+  <div class="wrap">
+    <h2 id="rv-title">A person signs off on every result.</h2>
+    <p class="intro">Every import carries the review state <code>needs_review</code>. The checks tell the reviewer where to look.</p>
+    <div class="rules">
+      <div>
+        <h3>Three results per check</h3>
+        <dl>
+          <dt>pass</dt><dd>The check ran and the numbers agree.</dd>
+          <dt>fail</dt><dd>The check ran and found a conflict.</dd>
+          <dt>not_checked</dt><dd>The check lacked what it needs, such as printed totals or a placing table.</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>The source stays attached</h3>
+        <p>Each record carries the SHA-256 hash of the file it came from and the adapter version that read it. The hash identifies the file. Confirm the results against the source itself.</p>
+      </div>
+      <div>
+        <h3>School names, matched in the open</h3>
+        <p>Pass a list of known schools. Exact and close matches link to it. Fuzzy matches link and appear in the report for you to confirm. Names that match more than one school stay as printed, with the candidates listed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="sp-title">
+  <div class="wrap">
+    <h2 id="sp-title">One PDF, seven meets.</h2>
+    <p class="intro">A 237-page Hy-Tek track and field specimen with a text layer, read by the Prep Network parser the SDK comes from.</p>
+    <div class="board">
+      <div><b>7,192</b><span>results</span></div>
+      <div><b>71</b><span>schools</span></div>
+      <div><b>73</b><span>relay events</span></div>
+      <div><b>7</b><span>meets</span></div>
+    </div>
+    <p class="note">Source: the <a href="https://github.com/quarterback/prep-network#readme">Prep Network README and fixture tests ↗</a>. A documented result for this file.</p>
+  </div>
+</section>
+
+<section class="block block--deeper" aria-labelledby="rf-title">
+  <div class="wrap">
+    <h2 id="rf-title">See it run a whole association.</h2>
+    <p class="intro">The reference site builds association, school and conference pages from the same record model, using a fictional association.</p>
+    <div class="doors">
+      <a class="door" href="/demo/"><h3>Open the reference site →</h3><p>Jefferson High School Activities Association: scoreboards, meet results, championships and brackets.</p></a>
+      <a class="door" href="/tour/"><h3>Tour the reference pages →</h3><p>A guided walk through each page type the record model supports.</p></a>
+    </div>
+  </div>
+</section>
+
+<section class="block block--ink strip" aria-labelledby="st-title">
+  <div class="wrap">
+    <h2 id="st-title">Install VarsityApex.</h2>
+    <div class="code"><pre><code>python -m pip install 'git+https://github.com/quarterback/varsity-apex-sdk.git'</code></pre><button class="copy" type="button">Copy</button></div>
+  </div>
+</section>
+
 </main>
-<footer>VarsityApex · <a href="https://github.com/quarterback/varsity-apex-sdk">SDK source</a> · <a href="https://github.com/quarterback/prep-network">Reference application source</a></footer>
+
+<footer class="colophon">
+  <div class="wrap">
+    <div>
+      <h2>Colophon, with Digressions</h2>
+      <p>The Norview totals are wrong on purpose. The fixture was written to fail.</p>
+      <p>↳ Set in PP Formula Extended, PP Neue Montreal and Azeret Mono. One static page, built with the reference site.</p>
+    </div>
+    <div>
+      <p>The SDK is MIT-licensed. <a href="https://github.com/quarterback/varsity-apex-sdk">SDK source ↗</a></p>
+      <p><a href="https://github.com/quarterback/prep-network">Reference application source ↗</a></p>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+  for (const b of document.querySelectorAll('.copy')) {
+    b.addEventListener('click', async () => {
+      const t = b.parentElement.querySelector('code').textContent;
+      try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; }
+      catch (e) { b.textContent = 'Select and copy'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+    });
+  }
+}
+</script>
 </body>
 </html>
