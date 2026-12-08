@@ -14,7 +14,7 @@
             scoreboard yellow lead, ultramarine deep, red only for a failed check.
    TYPE     PP Formula Extended (display) · PP Neue Montreal (text) · Azeret Mono (code).
    LAYOUT   Front door: ink bar with yellow rule, lead hero, chapters on bg and bg-deeper,
-            one deep chapter, ink strip, Colophon, with Digressions. Square frames, 2px ink. */
+            one deep chapter, ink strip, one-line footer. Square frames, 2px ink. */
 @font-face{font-family:"PP Formula Extended";font-weight:700;font-display:swap;src:url('fonts/PPFormula-ExtendedBold.woff') format('woff')}
 @font-face{font-family:"PP Neue Montreal";font-weight:400;font-display:swap;src:url('fonts/PPNeueMontreal-Book.woff2') format('woff2')}
 @font-face{font-family:"PP Neue Montreal";font-weight:500;font-display:swap;src:url('fonts/PPNeueMontreal-Medium.woff2') format('woff2')}
@@ -152,17 +152,15 @@ td:first-child{white-space:nowrap}
 .door:hover{background:var(--lead);color:var(--ink)}
 .door:hover p{color:var(--ink)}
 
-/* strip + colophon */
+/* strip + footer */
+.foot{padding-block:24px 40px;font-size:14px;color:var(--ink-soft)}
+.foot p{margin:0;max-width:none;display:flex;flex-wrap:wrap;gap:6px 20px}
 .strip .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 40px;align-items:center}
 .strip h2{color:var(--bg);max-width:none;font-size:clamp(28px,3.6vw,48px)}
 .strip .code{background:transparent;border-color:var(--bg);margin:0}
 .strip .code pre{color:var(--bg)}
 .strip .copy{background:var(--ink);color:var(--bg);border-color:var(--bg)}
 .strip .copy:hover{background:var(--lead);color:var(--ink)}
-.colophon{padding-block:40px 56px;font-size:14px;color:var(--ink-soft)}
-.colophon .wrap{border-top:var(--frame) solid var(--ink);padding-top:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px}
-.colophon h2{font:800 16px var(--text);letter-spacing:0;color:var(--ink);margin-bottom:8px;max-width:none}
-.colophon p{max-width:78ch;margin:0 0 8px}
 
 @media (max-width:980px){
   .steps,.rules{grid-template-columns:minmax(0,1fr)}
@@ -175,7 +173,7 @@ td:first-child{white-space:nowrap}
   .board{grid-template-columns:repeat(2,minmax(0,1fr))}
   .board div:nth-child(3){border-left:0}
   .board div:nth-child(n+3){border-top:var(--frame) solid var(--ink)}
-  .strip .wrap,.colophon .wrap{grid-template-columns:minmax(0,1fr)}
+  .strip .wrap{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:600px){
   body{font-size:17px}
@@ -363,17 +361,9 @@ result.to_json("results.json")</code></pre><button class="copy" type="button">Co
 
 </main>
 
-<footer class="colophon">
+<footer class="foot">
   <div class="wrap">
-    <div>
-      <h2>Colophon, with Digressions</h2>
-      <p>The Norview scorebook is a test file with deliberate errors.</p>
-      <p>↳ Set in PP Formula Extended, PP Neue Montreal and Azeret Mono. This page is built and deployed with the reference site.</p>
-    </div>
-    <div>
-      <p>The SDK is MIT-licensed. <a href="https://github.com/quarterback/varsity-apex-sdk">SDK source ↗</a></p>
-      <p><a href="https://github.com/quarterback/prep-network">Reference application source ↗</a></p>
-    </div>
+    <p>The VarsityApex SDK is MIT-licensed. <a href="https://github.com/quarterback/varsity-apex-sdk">SDK source ↗</a> <a href="https://github.com/quarterback/prep-network">Reference site source ↗</a></p>
   </div>
 </footer>
 
